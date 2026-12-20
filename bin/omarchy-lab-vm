@@ -17,6 +17,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/omarchy-lab-operation-lock"
 source "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/omarchy-lab-runtime"
 
 CONNECT=${OMARCHY_LAB_CONNECT:-qemu:///system}
+LAB_VIRSH_READ_ONLY=false
 NAME=${OMARCHY_LAB_NAME:-omarchy-lab}
 IMAGES=${OMARCHY_LAB_IMAGES:-/var/lib/libvirt/images}
 BASE_VOL=${OMARCHY_LAB_BASE_VOL:-omarchy-lab.base.qcow2}
@@ -212,7 +213,12 @@ write_state() {
 }
 
 run_virsh() {
-  if virsh --connect "$CONNECT" uri >/dev/null 2>&1; then
+  # A status command and its nested probes must never open the management
+  # socket, even to check access. Explicit lifecycle actions keep their own
+  # authorization path and must not rely on a restricted domain inventory.
+  if [[ $LAB_VIRSH_READ_ONLY == "true" ]]; then
+    virsh --readonly --connect "$CONNECT" "$@"
+  elif virsh --connect "$CONNECT" uri >/dev/null 2>&1; then
     virsh --connect "$CONNECT" "$@"
   else
     sudo virsh --connect "$CONNECT" "$@"
@@ -1833,7 +1839,7 @@ main() {
     stop_lab
     ;;
   status)
-    status_lab
+    LAB_VIRSH_READ_ONLY=true status_lab
     ;;
   reset)
     reset_lab
@@ -1854,7 +1860,7 @@ main() {
     send_key_lab "$@"
     ;;
   ip)
-    ip_lab
+    LAB_VIRSH_READ_ONLY=true ip_lab
     ;;
   help | --help | -h)
     show_usage
