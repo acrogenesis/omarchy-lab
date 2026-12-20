@@ -46,6 +46,7 @@ Omarchy Lab (standalone)
   omarchy-labctl doctor                 check host compatibility
   omarchy-labctl controls               open the workbench
   omarchy-labctl vm install             install the disposable guest
+  omarchy-labctl vm remove              delete the guest and its disks, including unfinished setup
   omarchy-labctl launch                 open the guest, or start installation
   omarchy-labctl viewer set keep-in-bar true
   omarchy-labctl <command> --help

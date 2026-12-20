@@ -148,7 +148,11 @@ Gold is a read-only qcow2. Every `reset` deletes the overlay and creates a new o
 
 Changing between NAT and isolated networking requires a running guest so Lab can prepare its network profile before switching. If the guest is offline, Lab first reconnects its current network. Start a stopped guest and select NAT or isolated again; source changes are rejected while it is stopped.
 
-To delete the VM and its disks, run `omarchy-labctl vm remove`. The hypervisor packages, UFW rules, and downloaded ISO stay, so a later install is faster. Removing the shell plugin is separate and does not delete the VM.
+## Removing Lab
+
+Run `omarchy-labctl vm remove`, even if setup failed before creating the launcher. Removing the shell plugin is separate and does not delete the VM. Lab stops and removes the guest before cleaning up its disks. It starts an inactive image pool if necessary. If disk cleanup fails, repair the reported storage problem and run removal again. The local settings and any launcher stay in place for a retry, which skips disks already deleted.
+
+Removal deletes the active overlay, current and previous gold images, any unfinished promotion image and the `cidata` installation answers. It leaves the downloaded ISO, saved checkpoints, captures, hypervisor packages and UFW rules in place. Unlike a gold rebuild, full removal deletes the Lab SSH key, so a new installation's key won't grant access to an old checkpoint.
 
 See the upstream Omarchy manual for the unattended `cidata` installer mechanism.
 
