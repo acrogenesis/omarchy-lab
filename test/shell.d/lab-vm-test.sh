@@ -194,7 +194,7 @@ pass "virt-install args stay in the libvirt image pool"
 
 block=$(ssh_config_block lab)
 printf '%s\n' "$block" | rg -q '^Host omarchy-lab$' || fail "SSH config defines Host omarchy-lab"
-printf '%s\n' "$block" | rg -q 'omarchy-lab-vm ip' || fail "SSH config looks up the current lease"
+printf '%s\n' "$block" | rg -q '^[[:space:]]*ProxyCommand .*/bin/omarchy-labctl proxy %p$' || fail "SSH config looks up the current lease through the bundled controller"
 printf '%s\n' "$block" | rg -q 'StrictHostKeyChecking no' || fail "SSH config allows rotating guest host keys"
 printf '%s\n' "$block" | rg -q 'UserKnownHostsFile /dev/null' || fail "SSH config does not persist rotating guest host keys"
 pass "SSH config uses a ProxyCommand against the current lease"
